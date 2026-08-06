@@ -1,0 +1,118 @@
+framework_config_version: 10
+
+training:
+  seed: 42
+  deterministic: false
+  epochs: 500
+  batch_size: 8
+  num_workers: 8
+  shuffle: true
+  drop_last: true
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 4
+  optimizer:
+    type: adamw
+    learning_rate: 1.0e-4
+    weight_decay: 1.0e-4
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    type: cosine
+    min_learning_rate: 1.0e-6
+  curve_update_interval: 1
+  loss:
+    normalize_active_loss_weights: false
+    segmentation:
+      bce: 0.5
+      dice: 0.5
+      pos_weight: 1.0
+    edge:
+      bce: 0.5
+      dice: 0.5
+      pos_weight: 5.0
+    weights:
+      main: 1.0
+      aux_d2: 0.0
+      aux_d3: 0.05
+      edge: 0.05
+      coarse: 0.05
+    edge_kernel_size: 3
+  validation:
+    ratio: 0.2
+    seed: 42
+    threshold: 0.5
+    save_best_by: dice
+
+model:
+  model_name: linkan
+  in_channels: 3
+  out_channels: 1
+  stage_channels: [64, 128, 256, 384, 512]
+  norm_type: group
+  kan_drop_rate: 0.0
+  kan_drop_path_rate: 0.0
+  kan_grid_size: 5
+  kan_grid_update_interval: 0
+  kan_grid_update_max_samples: 1024
+  linkan_fast_kan_init: true
+  mgpg_inplane: 80
+  mgpg_reduce_channels: 24
+  mgpg_output_channels: 48
+  linkan_pbsf_use_recalibration: true
+  linkan_pbsf_pred_temperature: 2.0
+  linkan_pbsf_fusion_scale_init: 0.1
+  linkan_head_bias_init: -1.5
+
+architecture:
+  kik:
+    positions: deep3
+    window_sizes:
+      enc1: 8
+      enc2: 8
+      enc3: 8
+      enc4: 8
+    use_inner: true
+    use_outer: true
+    feedback_mode: residual
+    local_scale_init: 0.1
+    beta_init: 0.1
+
+data:
+  img_subdir: images
+  label_subdir: labels
+  image_ext: .png
+  label_ext: .png
+  resize: [256, 256]
+  crop: null
+  normalize:
+    enabled: true
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+  augmentation:
+    enabled: true
+    hflip_p: 0.5
+    vflip_p: 0.5
+    rotate90_p: 0.5
+    affine_p: 0.2
+    rotation_degrees: 30.0
+    scale_range: [0.8, 1.2]
+    gaussian_noise_p: 0.1
+    gaussian_noise_std_range: [0.01, 0.05]
+    gaussian_blur_p: 0.2
+    gaussian_blur_sigma_range: [0.5, 1.0]
+    brightness_contrast_p: 0.15
+    brightness_limit: 0.25
+    contrast_limit: 0.25
+    gamma_p: 0.3
+    gamma_limit: [70, 150]
+
+test:
+  batch_size: 16
+  num_workers: 8
+  persistent_workers: true
+  prefetch_factor: 4
+  threshold: 0.5
+  bootstrap_repeats: 1000
+  bootstrap_seed: 42
+  prediction_root: outputs/results

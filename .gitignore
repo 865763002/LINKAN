@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.pth
+*.pt
+*.ckpt
+.pytest_cache/
+.idea/
+.vscode/
+outputs/
+checkpoints/
+runs/
+wandb/
+raw_data/
+data/*/train/
+data/*/test/

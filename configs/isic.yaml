@@ -1,0 +1,7 @@
+name: isic
+data:
+  data_root: data/isic/train
+  image_ext: .jpg
+test:
+  test_image_dir: data/isic/test/images
+  test_label_dir: data/isic/test/labels

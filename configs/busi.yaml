@@ -1,0 +1,6 @@
+name: busi
+data:
+  data_root: data/busi/train
+test:
+  test_image_dir: data/busi/test/images
+  test_label_dir: data/busi/test/labels

@@ -1,0 +1,7 @@
+name: glas
+data:
+  data_root: data/glas/train
+  drop_last: false
+test:
+  test_image_dir: data/glas/test/images
+  test_label_dir: data/glas/test/labels

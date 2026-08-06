@@ -1,0 +1,6 @@
+name: cvc
+data:
+  data_root: data/cvc/train
+test:
+  test_image_dir: data/cvc/test/images
+  test_label_dir: data/cvc/test/labels

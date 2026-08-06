@@ -1,0 +1,7 @@
+name: brisc
+data:
+  data_root: data/brisc/train
+  image_ext: .jpg
+test:
+  test_image_dir: data/brisc/test/images
+  test_label_dir: data/brisc/test/labels
