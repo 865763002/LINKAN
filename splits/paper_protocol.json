@@ -1,0 +1,13 @@
+{
+  "protocol": "cvpr-paper-v1",
+  "split_seed": 42,
+  "validation_seed": 42,
+  "validation_ratio": 0.2,
+  "datasets": {
+    "cvc": {"training_pool": 490, "train": 392, "validation": 98, "test": 122, "rule": "80:20 image-level partition"},
+    "busi": {"training_pool": 518, "train": 414, "validation": 104, "test": 129, "rule": "647 benign/malignant images only; 80:20 partition; normal excluded"},
+    "glas": {"training_pool": 85, "train": 68, "validation": 17, "test": 80, "rule": "official train 85; testA 60 + testB 20"},
+    "brisc": {"training_pool": 3933, "train": 3146, "validation": 787, "test": 860, "rule": "official segmentation-task split"},
+    "isic": {"training_pool": 2594, "train": 2075, "validation": 519, "test": 1000, "rule": "official ISIC 2018 Task 1 split"}
+  }
+}

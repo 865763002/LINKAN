@@ -1,0 +1,54 @@
+\begin{table*}[t]
+\caption{Quantitative comparison of LINKAN with state-of-the-art methods on five medical image segmentation datasets. Best results are bold; second-best results are underlined.}
+  \label{tab:comparison}
+  \centering
+  {\small
+  \setlength{\tabcolsep}{1.5pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}l*{5}{cc}@{}}
+    \toprule
+    \multirow{2}{*}{\textbf{方法}}
+    & \multicolumn{2}{c}{GlaS}
+    & \multicolumn{2}{c}{CVC-ClinicDB}
+    & \multicolumn{2}{c}{BRISC}
+    & \multicolumn{2}{c}{BUSI}
+    & \multicolumn{2}{c}{ISIC 2018} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    \cmidrule(lr){8-9}\cmidrule(lr){10-11}
+    & Dice$\uparrow$ & HD95$\downarrow$
+    & Dice$\uparrow$ & HD95$\downarrow$
+    & Dice$\uparrow$ & HD95$\downarrow$
+    & Dice$\uparrow$ & HD95$\downarrow$
+    & Dice$\uparrow$ & HD95$\downarrow$ \\
+    \midrule
+    \multicolumn{11}{l}{\textit{基于 CNN 的方法}} \\
+    U-Net~(\citeyear{ronneberger2015u}) & $\ms{90.18}{2.79}$ & $\ms{21.16}{7.72}$ & $\ms{86.66}{1.61}$ & $\ms{22.13}{3.11}$ & $\ms{84.22}{0.57}$ & $\ms{10.39}{0.99}$ & $\ms{72.08}{2.76}$ & $\ms{54.96}{7.15}$ & $\ms{86.99}{0.43}$ & $\ms{20.51}{0.72}$ \\
+    Attention U-Net~(\citeyear{oktay2018attention}) & $\ms{89.19}{3.09}$ & $\ms{21.05}{8.00}$ & $\ms{85.80}{1.76}$ & $\ms{23.71}{4.08}$ & $\ms{83.63}{0.58}$ & $\ms{11.54}{1.15}$ & $\ms{73.51}{2.52}$ & $\ms{48.31}{5.99}$ & $\ms{87.31}{0.40}$ & $\ms{20.88}{0.74}$ \\
+    UNet++~(\citeyear{zhou2019unet++}) & $\ms{88.93}{3.73}$ & $\ms{20.88}{9.36}$ & $\ms{88.84}{1.39}$ & $\ms{20.35}{2.91}$ & $\ms{84.15}{0.58}$ & $\ms{10.42}{1.13}$ & $\ms{76.48}{2.43}$ & $\ms{42.35}{5.94}$ & $\ms{87.39}{0.42}$ & $\ms{20.30}{0.71}$ \\
+    nnU-Net~(\citeyear{isensee2021nnu}) & $\ms{88.60}{3.45}$ & $\ms{32.19}{11.75}$ & $\ms{88.91}{1.24}$ & $\ms{18.92}{2.76}$ & $\ms{84.19}{0.55}$ & $\ms{8.25}{0.49}$ & $\ms{76.91}{2.32}$ & $\ms{30.72}{3.59}$ & $\ms{86.98}{0.39}$ & $\ms{20.03}{0.73}$ \\
+    UNeXt~(\citeyear{valanarasu2022unext}) & $\ms{82.79}{2.65}$ & $\ms{27.03}{6.07}$ & $\ms{77.31}{2.03}$ & $\ms{38.81}{4.53}$ & $\ms{81.18}{0.64}$ & $\ms{13.90}{1.44}$ & $\ms{70.34}{2.69}$ & $\ms{44.17}{4.96}$ & $\ms{88.27}{0.36}$ & $\ms{18.80}{0.72}$ \\
+    Rolling-UNet~(\citeyear{liu2024rolling}) & $\ms{85.06}{2.72}$ & $\ms{30.38}{8.04}$ & $\ms{81.18}{1.83}$ & $\ms{28.46}{3.36}$ & $\ms{83.09}{0.60}$ & $\ms{10.25}{0.97}$ & $\ms{69.64}{2.61}$ & $\ms{39.57}{4.63}$ & $\ms{88.01}{0.38}$ & $\ms{18.54}{0.69}$ \\
+    RepSegNet~(\citeyear{juraev2026efficient}) & $\ms{87.53}{2.32}$ & $\ms{32.58}{8.04}$ & $\ms{83.36}{1.82}$ & $\ms{33.10}{3.95}$ & $\ms{83.01}{0.62}$ & $\ms{11.91}{1.17}$ & $\ms{73.85}{2.54}$ & $\ms{53.55}{7.25}$ & $\ms{85.81}{0.46}$ & $\ms{22.80}{0.79}$ \\
+    \cmidrule(lr){1-11}
+    \multicolumn{11}{l}{\textit{基于 Transformer 的方法}} \\
+    TransUNet~(\citeyear{chen2021transunet}) & $\ms{83.71}{2.34}$ & $\ms{24.74}{5.35}$ & $\ms{83.04}{1.56}$ & $\ms{32.15}{5.21}$ & $\ms{77.22}{0.73}$ & $\ms{16.53}{1.57}$ & $\ms{65.02}{2.64}$ & $\ms{46.01}{4.61}$ & $\ms{86.06}{0.48}$ & $\ms{21.24}{0.88}$ \\
+    UCTransNet~(\citeyear{wang2022uctransnet}) & \underline{$\ms{90.34}{3.27}$} & \underline{$\ms{17.59}{8.18}$} & $\ms{89.08}{1.46}$ & $\ms{23.32}{4.37}$ & $\ms{83.74}{0.57}$ & $\ms{9.08}{0.64}$ & \underline{$\ms{79.25}{2.25}$} & $\ms{27.55}{3.46}$ & $\ms{88.04}{0.44}$ & $\ms{20.03}{0.78}$ \\
+    CENet~(\citeyear{bozorgpour2025cenet}) & $\ms{83.11}{3.47}$ & $\ms{23.30}{5.27}$ & $\ms{86.40}{1.64}$ & $\ms{19.50}{2.81}$ & $\ms{83.21}{0.59}$ & $\ms{8.37}{0.44}$ & $\ms{74.90}{2.40}$ & $\ms{31.92}{3.77}$ & $\ms{87.80}{0.40}$ & $\ms{18.28}{0.70}$ \\
+    LKCA-Net~(\citeyear{ji2026lkca}) & $\ms{75.76}{2.42}$ & $\ms{46.85}{5.38}$ & $\ms{78.61}{1.78}$ & $\ms{27.46}{3.28}$ & $\ms{77.42}{0.58}$ & $\ms{9.52}{0.42}$ & $\ms{66.27}{2.39}$ & $\ms{33.13}{3.44}$ & $\ms{84.97}{0.51}$ & $\ms{21.01}{0.77}$ \\
+    \cmidrule(lr){1-11}
+    \multicolumn{11}{l}{\textit{基于 Mamba 的方法}} \\
+    U-Mamba~(\citeyear{ma2024u}) & $\ms{89.50}{3.33}$ & $\ms{27.54}{11.61}$ & $\ms{90.23}{1.29}$ & $\ms{16.57}{2.80}$ & \underline{$\ms{84.73}{0.53}$} & \underline{$\ms{8.00}{0.45}$} & $\ms{79.17}{2.34}$ & \underline{$\ms{24.09}{3.19}$} & $\ms{87.48}{0.41}$ & $\ms{18.72}{0.71}$ \\
+    VM-UNet~(\citeyear{ruan2024vm}) & $\ms{84.71}{2.52}$ & $\ms{27.91}{6.10}$ & $\ms{86.42}{1.57}$ & $\ms{20.42}{2.95}$ & $\ms{82.03}{0.64}$ & $\ms{9.35}{0.65}$ & $\ms{75.00}{2.26}$ & $\ms{30.60}{3.61}$ & $\ms{88.58}{0.45}$ & \underline{$\ms{17.85}{0.76}$} \\
+    SegMamba (2D)~(\citeyear{xing2024segmamba}) & $\ms{90.15}{2.17}$ & $\ms{23.31}{5.83}$ & \underline{$\ms{90.61}{1.75}$} & \underline{$\ms{13.69}{1.89}$} & $\ms{83.69}{0.56}$ & $\ms{8.44}{0.44}$ & $\ms{77.80}{2.02}$ & $\ms{28.62}{3.64}$ & \underline{$\ms{88.60}{0.46}$} & $\ms{18.61}{0.54}$ \\
+    EccoMamba~(\citeyear{xu2026eccomamba}) & $\ms{87.51}{2.99}$ & $\ms{21.63}{5.39}$ & $\ms{85.86}{1.72}$ & $\ms{20.78}{2.85}$ & $\ms{82.98}{0.56}$ & $\ms{8.79}{0.46}$ & $\ms{73.48}{2.53}$ & $\ms{33.56}{3.84}$ & $\ms{88.02}{0.41}$ & $\ms{17.93}{0.68}$ \\
+    \cmidrule(lr){1-11}
+    \multicolumn{11}{l}{\textit{基于 KAN 的方法}} \\
+    U-KAN~(\citeyear{li2025u}) & $\ms{86.02}{1.92}$ & $\ms{25.81}{5.77}$ & $\ms{85.33}{1.75}$ & $\ms{22.71}{3.27}$ & $\ms{83.56}{0.56}$ & $\ms{11.07}{1.19}$ & $\ms{75.34}{2.47}$ & $\ms{30.04}{3.56}$ & $\ms{86.79}{0.44}$ & $\ms{20.37}{0.79}$ \\
+    KMUNet~(\citeyear{zhang2025kmunet}) & $\ms{87.28}{2.19}$ & $\ms{27.22}{7.49}$ & $\ms{89.17}{1.27}$ & $\ms{15.50}{2.71}$ & $\ms{83.28}{0.47}$ & $\ms{8.31}{0.27}$ & $\ms{77.12}{2.20}$ & $\ms{28.27}{3.31}$ & $\ms{87.01}{0.36}$ & $\ms{19.08}{0.68}$ \\
+    MedKAN~(\citeyear{yang2025medkan}) & $\ms{88.71}{2.30}$ & $\ms{20.54}{6.46}$ & $\ms{88.93}{1.23}$ & $\ms{17.08}{2.04}$ & $\ms{84.03}{0.43}$ & $\ms{8.18}{0.35}$ & $\ms{76.67}{2.11}$ & $\ms{29.14}{3.85}$ & $\ms{88.01}{0.41}$ & $\ms{18.62}{0.70}$ \\
+    \midrule
+    \textbf{LINKAN (Ours)} & $\ms[\bfseries]{91.58}{2.87}$ & $\ms[\bfseries]{17.31}{6.33}$ & $\ms[\bfseries]{91.60}{1.60}$ & $\ms[\bfseries]{13.35}{2.92}$ & $\ms[\bfseries]{85.29}{0.54}$ & $\ms[\bfseries]{7.76}{0.42}$ & $\ms[\bfseries]{81.14}{2.11}$ & $\ms[\bfseries]{21.25}{3.20}$ & $\ms[\bfseries]{90.28}{0.37}$ & $\ms[\bfseries]{15.86}{0.66}$ \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table*}

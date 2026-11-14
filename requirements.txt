@@ -1,10 +1,11 @@
+# Install torch / torchvision separately as described in README.md.
 albumentations==2.0.8
-matplotlib==3.10.8
-numpy==2.4.4
-opencv-python==4.10.0.84
-Pillow==12.2.0
-PyYAML==6.0.3
-scipy==1.17.1
-torch==2.4.1
-tifffile==2026.3.3
-tqdm==4.67.3
+numpy
+opencv-python
+Pillow
+PyYAML
+scipy
+matplotlib
+tifffile
+tqdm
+thop

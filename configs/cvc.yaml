@@ -1,6 +1,8 @@
 name: cvc
 data:
   data_root: data/cvc/train
+  expected_training_pool: 490
 test:
   test_image_dir: data/cvc/test/images
   test_label_dir: data/cvc/test/labels
+  expected_test_samples: 122

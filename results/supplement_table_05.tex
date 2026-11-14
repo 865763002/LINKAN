@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\caption{Ablation experiments of the LINKAN core modules on the GlaS and CVC-ClinicDB datasets. Best results are bold; second-best results are underlined.}
+\label{tab:full-core}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{0.76\textwidth}{!}{%
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+\multirow{2}{*}{\textbf{配置}} & \multicolumn{3}{c}{GlaS} & \multicolumn{3}{c}{CVC-ClinicDB} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & Dice$\uparrow$(\%) & IoU$\uparrow$(\%) & HD95$\downarrow$(px) & Dice$\uparrow$(\%) & IoU$\uparrow$(\%) & HD95$\downarrow$(px) \\
+\midrule
+    \multicolumn{7}{l}{\textit{移除组件}} \\
+    基线 & $\ms{85.71}{4.21}$ & $\ms{75.98}{3.80}$ & $\ms{27.76}{7.21}$ & $\ms{85.90}{1.82}$ & $\ms{76.71}{1.91}$ & $\ms{26.66}{3.25}$ \\
+    仅 KIK & $\ms{88.51}{3.35}$ & $\ms{81.40}{3.81}$ & $\ms{25.09}{7.99}$ & $\ms{86.10}{1.56}$ & $\ms{78.37}{1.73}$ & $\ms{24.51}{3.32}$ \\
+    移除 KIK & $\ms{89.64}{2.36}$ & $\ms{82.38}{3.07}$ & $\ms{20.29}{5.96}$ & $\ms{87.05}{1.35}$ & $\ms{79.23}{1.60}$ & $\ms{23.82}{3.23}$ \\
+    移除 PBSF & \underline{$\ms{89.80}{2.73}$} & \underline{$\ms{82.95}{3.39}$} & $\ms{20.81}{6.09}$ & $\ms{87.47}{1.44}$ & $\ms{80.12}{1.65}$ & $\ms{21.09}{3.02}$ \\
+    移除 MGPG & $\ms{86.36}{4.05}$ & $\ms{78.69}{4.36}$ & $\ms{24.28}{7.53}$ & $\ms{87.24}{1.36}$ & $\ms{79.57}{1.59}$ & $\ms{20.54}{2.93}$ \\
+    \cmidrule(lr){1-7}
+    \multicolumn{7}{l}{\textit{替换模块}} \\
+    PBSF $\rightarrow$ 注意力门 & $\ms{87.96}{3.34}$ & $\ms{80.52}{3.85}$ & $\ms{25.61}{7.70}$ & $\ms{86.26}{1.61}$ & $\ms{78.79}{1.82}$ & $\ms{20.10}{2.92}$ \\
+    MGPG $\rightarrow$ Sobel & $\ms{89.55}{2.25}$ & $\ms{82.18}{3.04}$ & \underline{$\ms{19.67}{5.47}$} & $\ms{86.29}{1.66}$ & $\ms{78.90}{1.82}$ & $\ms{22.19}{3.08}$ \\
+    KIK $\rightarrow$ KAN & $\ms{87.15}{4.24}$ & $\ms{80.11}{4.41}$ & $\ms{26.06}{11.09}$ & \underline{$\ms{89.08}{1.28}$} & \underline{$\ms{82.16}{1.51}$} & \underline{$\ms{18.28}{2.73}$} \\
+    \cmidrule(lr){1-7}
+    \multicolumn{7}{l}{\textit{简化机制}} \\
+    无边界辅助损失 & $\ms{88.22}{3.32}$ & $\ms{81.22}{3.36}$ & $\ms{23.63}{7.21}$ & $\ms{88.42}{1.82}$ & $\ms{81.72}{1.02}$ & $\ms{18.62}{1.76}$ \\
+    无 KIK 语义引导 & $\ms{88.21}{3.20}$ & $\ms{81.17}{3.23}$ & $\ms{23.26}{7.13}$ & $\ms{88.45}{1.16}$ & $\ms{81.51}{1.34}$ & $\ms{18.50}{2.15}$ \\
+    PBSF 仅语义门控 & $\ms{89.20}{2.77}$ & $\ms{82.85}{3.56}$ & $\ms{22.89}{6.58}$ & $\ms{88.40}{1.44}$ & $\ms{81.53}{1.51}$ & $\ms{18.52}{2.46}$ \\
+    \midrule
+    \textbf{完整 LINKAN} & $\ms[\bfseries]{91.58}{2.87}$ & $\ms[\bfseries]{84.83}{3.46}$ & $\ms[\bfseries]{17.31}{6.33}$ & $\ms[\bfseries]{91.60}{1.60}$ & $\ms[\bfseries]{85.26}{1.80}$ & $\ms[\bfseries]{13.35}{2.92}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -2,6 +2,8 @@ name: glas
 data:
   data_root: data/glas/train
   drop_last: false
+  expected_training_pool: 85
 test:
   test_image_dir: data/glas/test/images
   test_label_dir: data/glas/test/labels
+  expected_test_samples: 80

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="550" viewBox="0 0 1440 550">
+<rect width="1440" height="550" fill="white"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#45576e"/></marker></defs>
+<text x="30" y="38" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#172b46">LINKAN: implemented inference flow</text>
+<path d="M180 230 L200 230 L200 130 L225 130" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M105 295 L105 380 L225 380" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M365 180 L365 250 L690 250 L690 330" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M505 380 L555 380" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M505 130 L1010 130 L1010 160" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M830 380 L1010 380 L1010 270" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1140 215 L1190 215" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1295 270 L1295 330" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1220 160 L1220 95 L1090 95 L1090 160" stroke="#45576e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="30" y="205" width="150" height="90" rx="12" fill="#eef3f9" stroke="#b9c5d4"/>
+<text x="105.0" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">RGB image</text>
+<text x="105.0" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">256 × 256 × 3</text>
+<rect x="225" y="80" width="280" height="100" rx="12" fill="#e7efff" stroke="#b9c5d4"/>
+<text x="365.0" y="115" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">Encoder + KIK</text>
+<text x="365.0" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">KIK at enc2 / enc3 / enc4</text>
+<rect x="225" y="330" width="280" height="100" rx="12" fill="#e8f5ed" stroke="#b9c5d4"/>
+<text x="365.0" y="365" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">Image gradient extraction</text>
+<text x="365.0" y="395" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">Original and half scale</text>
+<rect x="555" y="330" width="275" height="100" rx="12" fill="#e8f5ed" stroke="#b9c5d4"/>
+<text x="692.5" y="365" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">KIK-guided MGPG</text>
+<text x="692.5" y="395" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">Gradient priors + boundary</text>
+<rect x="880" y="160" width="260" height="110" rx="12" fill="#fff1dd" stroke="#b9c5d4"/>
+<text x="1010.0" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">Gated PBSF × 4</text>
+<text x="1010.0" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">Semantic gate + protection</text>
+<rect x="1190" y="160" width="210" height="110" rx="12" fill="#e7efff" stroke="#b9c5d4"/>
+<text x="1295.0" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">Decoder</text>
+<text x="1295.0" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">Main logits</text>
+<rect x="1190" y="330" width="210" height="100" rx="12" fill="#f2ecfa" stroke="#b9c5d4"/>
+<text x="1295.0" y="365" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#172b46">Sigmoid + threshold</text>
+<text x="1295.0" y="395" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#3b506b">Binary mask</text>
+<text x="30" y="505" font-family="Arial,sans-serif" font-size="16" fill="#45576e">Encoder features, decoder features and scale-aligned priors meet at each PBSF skip level.</text>
+<text x="30" y="530" font-family="Arial,sans-serif" font-size="16" fill="#45576e">Boundary predictions participate in inference; auxiliary and coarse losses supervise training only.</text>
+</svg>

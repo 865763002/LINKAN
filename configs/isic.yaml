@@ -2,6 +2,8 @@ name: isic
 data:
   data_root: data/isic/train
   image_ext: .jpg
+  expected_training_pool: 2594
 test:
   test_image_dir: data/isic/test/images
   test_label_dir: data/isic/test/labels
+  expected_test_samples: 1000

@@ -2,6 +2,8 @@ name: brisc
 data:
   data_root: data/brisc/train
   image_ext: .jpg
+  expected_training_pool: 3933
 test:
   test_image_dir: data/brisc/test/images
   test_label_dir: data/brisc/test/labels
+  expected_test_samples: 860

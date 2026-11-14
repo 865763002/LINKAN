@@ -1,0 +1,39 @@
+\begin{table}[!t]
+\caption{Ablation experiments of the LINKAN core modules on the GlaS and CVC-ClinicDB datasets. Best results are bold; second-best results are underlined.}
+  \label{tab:core_module_ablation}
+  \centering
+  {\small
+  \setlength{\tabcolsep}{1.55pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \multirow{2}{*}{\textbf{配置}}
+    & \multicolumn{2}{c}{GlaS}
+    & \multicolumn{2}{c}{CVC-ClinicDB} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    & Dice$\uparrow$ & HD95$\downarrow$
+    & Dice$\uparrow$ & HD95$\downarrow$ \\
+    \midrule
+    \multicolumn{5}{l}{\textit{移除组件}} \\
+    基线 & $\ms{85.71}{4.21}$ & $\ms{27.76}{7.21}$ & $\ms{85.90}{1.82}$ & $\ms{26.66}{3.25}$ \\
+    仅 KIK & $\ms{88.51}{3.35}$ & $\ms{25.09}{7.99}$ & $\ms{86.10}{1.56}$ & $\ms{24.51}{3.32}$ \\
+    移除 KIK & $\ms{89.64}{2.36}$ & $\ms{20.29}{5.96}$ & $\ms{87.05}{1.35}$ & $\ms{23.82}{3.23}$ \\
+    移除 PBSF & \underline{$\ms{89.80}{2.73}$} & $\ms{20.81}{6.09}$ & $\ms{87.47}{1.44}$ & $\ms{21.09}{3.02}$ \\
+    移除 MGPG & $\ms{86.36}{4.05}$ & $\ms{24.28}{7.53}$ & $\ms{87.24}{1.36}$ & $\ms{20.54}{2.93}$ \\
+    \cmidrule(lr){1-5}
+    \multicolumn{5}{l}{\textit{替换模块}} \\
+    PBSF $\rightarrow$ 注意力门 & $\ms{87.96}{3.34}$ & $\ms{25.61}{7.70}$ & $\ms{86.26}{1.61}$ & $\ms{20.10}{2.92}$ \\
+    MGPG $\rightarrow$ Sobel & $\ms{89.55}{2.25}$ & \underline{$\ms{19.67}{5.47}$} & $\ms{86.29}{1.66}$ & $\ms{22.19}{3.08}$ \\
+    KIK $\rightarrow$ KAN & $\ms{87.15}{4.24}$ & $\ms{26.06}{11.09}$ & \underline{$\ms{89.08}{1.28}$} & \underline{$\ms{18.28}{2.73}$} \\
+    \cmidrule(lr){1-5}
+    \multicolumn{5}{l}{\textit{简化机制}} \\
+    无边界辅助损失 & $\ms{88.22}{3.32}$ & $\ms{23.63}{7.21}$ & $\ms{88.42}{1.82}$ & $\ms{18.62}{1.76}$ \\
+    无 KIK 语义引导 & $\ms{88.21}{3.20}$ & $\ms{23.26}{7.13}$ & $\ms{88.45}{1.16}$ & $\ms{18.50}{2.15}$ \\
+    PBSF 仅语义门控 & $\ms{89.20}{2.77}$ & $\ms{22.89}{6.58}$ & $\ms{88.40}{1.44}$ & $\ms{18.52}{2.46}$ \\
+    \midrule
+    \textbf{完整 LINKAN} & $\ms[\bfseries]{91.58}{2.87}$ & $\ms[\bfseries]{17.31}{6.33}$ & $\ms[\bfseries]{91.60}{1.60}$ & $\ms[\bfseries]{13.35}{2.92}$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+
+\end{table}
