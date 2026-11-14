@@ -1,4 +1,4 @@
-framework_config_version: 19
+framework_config_version: 10
 
 training:
   seed: 42
@@ -50,37 +50,21 @@ model:
   out_channels: 1
   stage_channels: [64, 128, 256, 384, 512]
   norm_type: group
-  ukan_drop_rate: 0.0
-  ukan_drop_path_rate: 0.0
-  ukan_grid_size: 5
-  ukan_grid_update_interval: 0
-  ukan_grid_update_max_samples: 1024
-  linkan_use_kan: true
-  linkan_ukan_mixer_type: kan
+  kan_drop_rate: 0.0
+  kan_drop_path_rate: 0.0
+  kan_grid_size: 5
+  kan_grid_update_interval: 0
+  kan_grid_update_max_samples: 1024
   linkan_fast_kan_init: true
-  linkan_use_mgpg: true
-  # Historical UBSF option names refer to PBSF; retained for saved-run compatibility.
-  linkan_use_ubsf: true
-  linkan_kik_block_type: kik
-  linkan_gradient_prior_type: mgpg
-  linkan_skip_fusion_type: pbsf
-  use_edge_aux: true
   mgpg_inplane: 80
   mgpg_reduce_channels: 24
   mgpg_output_channels: 48
+  linkan_pbsf_use_recalibration: true
+  linkan_pbsf_pred_temperature: 2.0
+  linkan_pbsf_fusion_scale_init: 0.1
   linkan_head_bias_init: -1.5
 
 architecture:
-  mgpg_guidance:
-    enabled: true
-  decoder:
-    type: legacy  # restored original decoder: double 3x3 before and after skip fusion
-  pbsf:
-    fusion_type: gated
-    gated:
-      gate_channels: 32
-      alpha_init: 0.1
-      protection_mode: learned  # none=semantic only; boundary=direct edge protection
   kik:
     positions: deep3
     window_sizes:
@@ -124,12 +108,11 @@ data:
     gamma_limit: [70, 150]
 
 test:
-  # MedPy surface HD95 on nonempty pairs. Empty cases remain in Dice/IoU;
-  # HD95 coverage and a diagonal-penalized sensitivity result are also saved.
-  hd95_empty_policy: exclude
   batch_size: 16
   num_workers: 8
   persistent_workers: true
   prefetch_factor: 4
   threshold: 0.5
+  bootstrap_repeats: 1000
+  bootstrap_seed: 42
   prediction_root: outputs/results

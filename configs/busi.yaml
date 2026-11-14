@@ -1,8 +1,6 @@
 name: busi
 data:
   data_root: data/busi/train
-  expected_training_pool: 518
 test:
   test_image_dir: data/busi/test/images
   test_label_dir: data/busi/test/labels
-  expected_test_samples: 129
