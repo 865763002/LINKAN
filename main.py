@@ -1,102 +1,50 @@
+"""Train or evaluate LINKAN using a dataset configuration."""
+
 import argparse
-from pathlib import Path
-
-from src.models import build_model
-from src.trainer import test_model, train_model
-from src.utils import count_parameters, load_config, resolve_device, set_seed
-
-
-def build_parser():
-    parser = argparse.ArgumentParser(description="LINKAN medical image segmentation")
-    parser.add_argument("--config", default="configs/busi.yaml", help="Dataset YAML path or preset name.")
-    parser.add_argument("--mode", choices=("train", "test"), required=True)
-    parser.add_argument("--checkpoint", help="Checkpoint path required in test mode.")
-    parser.add_argument("--device", default="cuda", help="cpu, cuda, or a device such as cuda:0.")
-    parser.add_argument("--output-root", default="outputs")
-    parser.add_argument("--run-name")
-    parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--skip-test", action="store_true", help="Skip automatic best/last testing after training.")
-    parser.add_argument("--num-workers", type=int, help="Override train and test DataLoader workers.")
-    parser.add_argument("--batch-size-test", type=int, help="Override test batch size.")
-    parser.add_argument("--hd95-workers", type=int)
-    parser.add_argument("--bootstrap-repeats", type=int, help="With-replacement Bootstrap repeats (paper: 1000).")
-    parser.add_argument("--bootstrap-seed", type=int, help="Bootstrap random seed (paper supplement: 42).")
-    parser.add_argument("--max-saved-predictions", type=int, default=20)
-    parser.add_argument("--save-all-predictions", action="store_true")
-    parser.add_argument("--dry-run", action="store_true", help="Parse config and instantiate LINKAN without reading data.")
-    return parser
 
 
 def main(argv=None):
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    if args.mode == "test" and not args.checkpoint and not args.dry_run:
-        parser.error("--checkpoint is required in test mode")
-    if args.num_workers is not None and args.num_workers < 0:
-        parser.error("--num-workers must be non-negative")
-    if args.batch_size_test is not None and args.batch_size_test < 1:
-        parser.error("--batch-size-test must be at least 1")
-    if args.hd95_workers is not None and args.hd95_workers < 1:
-        parser.error("--hd95-workers must be at least 1")
-    if args.bootstrap_repeats is not None and args.bootstrap_repeats < 1:
-        parser.error("--bootstrap-repeats must be at least 1")
+    selector = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Run with --mode train --help or --mode test --help for mode-specific options.",
+        add_help=False,
+        allow_abbrev=False,
+    )
+    selector.add_argument("--mode", choices=("train", "test"))
+    selector.add_argument("--dry-run", action="store_true", help="Build the model without reading dataset files.")
+    selector.add_argument("-h", "--help", action="store_true", help="Show help.")
+    options, arguments = selector.parse_known_args(argv)
+    if options.mode is None:
+        if options.help:
+            selector.print_help()
+            return 0
+        selector.error("--mode is required")
 
-    project_root = Path(__file__).resolve().parent
-    bundle = load_config(args.config, project_root)
-    if args.num_workers is not None:
-        bundle["train"]["num_workers"] = args.num_workers
-        bundle["test"]["num_workers"] = args.num_workers
-    if args.batch_size_test is not None:
-        bundle["test"]["batch_size"] = args.batch_size_test
-    if args.bootstrap_repeats is not None:
-        bundle["test"]["bootstrap_repeats"] = args.bootstrap_repeats
-    if args.bootstrap_seed is not None:
-        bundle["test"]["bootstrap_seed"] = args.bootstrap_seed
-
-    set_seed(int(bundle["train"]["seed"]), bool(bundle["train"].get("deterministic", True)))
-    device = resolve_device(args.device)
-    if args.dry_run:
-        model = build_model(bundle["train"])
-        total, trainable = count_parameters(model)
-        print(f"Dry run OK: mode={args.mode}, dataset={bundle['name']}, total={total:,}, trainable={trainable:,}")
-        return 0
-
-    if args.mode == "train":
-        result = train_model(
-            bundle,
-            project_root,
-            device,
-            output_root=args.output_root,
-            run_name=args.run_name,
-            resume=args.resume,
-        )
-        print(f"Best checkpoint: {result['best_checkpoint']}")
-        print(f"Last checkpoint: {result['last_checkpoint']}")
-        if not args.skip_test:
-            for label, checkpoint in (
-                ("best", result["best_checkpoint"]),
-                ("last", result["last_checkpoint"]),
-            ):
-                test_model(
-                    bundle,
-                    project_root,
-                    device,
-                    checkpoint,
-                    result_dir=result["run_dir"] / f"test_{label}",
-                    max_saved_predictions=args.max_saved_predictions,
-                    save_all_predictions=args.save_all_predictions,
-                    hd95_workers=args.hd95_workers,
-                )
+    if options.mode == "train":
+        from src.trainer import build_parser, main as run
     else:
-        test_model(
-            bundle,
-            project_root,
-            device,
-            args.checkpoint,
-            max_saved_predictions=args.max_saved_predictions,
-            save_all_predictions=args.save_all_predictions,
-            hd95_workers=args.hd95_workers,
-        )
+        from src.evaluation import build_parser, main as run
+
+    if options.help:
+        return run(["--help", *arguments])
+    if not options.dry_run:
+        return run(arguments)
+
+    from configs import load_dataset_config
+    from src.models import build_model
+
+    parser = build_parser()
+    args = parser.parse_args(arguments)
+    config = load_dataset_config(args.config, model_name=args.model_name)
+    if options.mode == "train" and args.ablation:
+        from scripts.ablation_variants import apply_ablation
+
+        config = apply_ablation(config, args.ablation)
+
+    model = build_model(config["train"])
+    parameters = sum(parameter.numel() for parameter in model.parameters())
+    print(f"Dry run OK: mode={options.mode}, dataset={config['name']}, "
+          f"model={config['train']['model_name']}, parameters={parameters:,}")
     return 0
 
 

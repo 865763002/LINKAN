@@ -1,89 +1,8 @@
 import numpy as np
+import torch
 
-
-PAPER_METRICS = ("dice", "iou", "hd95")
-PAPER_DATASET_POSITIONS = {
-    "cvc": 0,
-    "busi": 1,
-    "glas": 2,
-    "brisc": 3,
-    "isic": 4,
-}
-
-
-def _finite_mean_rows(values: np.ndarray) -> np.ndarray:
-    finite = np.isfinite(values)
-    counts = finite.sum(axis=1)
-    sums = np.where(finite, values, 0.0).sum(axis=1)
-    return np.divide(
-        sums,
-        counts,
-        out=np.full(sums.shape, np.nan, dtype=np.float64),
-        where=counts > 0,
-    )
-
-
-def bootstrap_metric_statistics(metric_values, repeats=1000, seed=42, dataset=None):
-    """Paper-exact with-replacement Bootstrap over per-image test metrics."""
-    repeats = int(repeats)
-    seed = int(seed)
-    if repeats < 1:
-        raise ValueError("bootstrap repeats must be at least 1")
-
-    arrays = {
-        name: np.asarray(metric_values[name], dtype=np.float64)
-        for name in PAPER_METRICS
-    }
-    lengths = {values.size for values in arrays.values()}
-    if len(lengths) != 1:
-        raise ValueError("Dice, IoU, and HD95 must contain the same number of samples.")
-    sample_count = lengths.pop()
-    if sample_count < 1:
-        raise ValueError("Bootstrap requires at least one test sample.")
-
-    dataset_key = str(dataset or "").strip().lower()
-    if dataset_key not in PAPER_DATASET_POSITIONS:
-        available = ", ".join(PAPER_DATASET_POSITIONS)
-        raise ValueError(f"Unsupported Bootstrap dataset '{dataset}'. Available: {available}")
-    dataset_position = PAPER_DATASET_POSITIONS[dataset_key]
-    generator = np.random.default_rng(np.random.SeedSequence([seed, dataset_position]))
-    indices = generator.integers(
-        0,
-        sample_count,
-        size=(repeats, sample_count),
-        dtype=np.int64,
-    )
-    distributions = {
-        name: _finite_mean_rows(values[indices])
-        for name, values in arrays.items()
-    }
-    summary = {
-        "sample_count": sample_count,
-        "bootstrap_repeats": repeats,
-        "seed": seed,
-        "seed_sequence_entropy": [seed, dataset_position],
-        "dataset": dataset_key,
-        "sampling": "with_replacement",
-        "metrics": {},
-    }
-    for name, values in arrays.items():
-        finite_values = values[np.isfinite(values)]
-        distribution = distributions[name]
-        finite_distribution = distribution[np.isfinite(distribution)]
-        summary["metrics"][name] = {
-            "full_test_mean": float(finite_values.mean()) if finite_values.size else float("nan"),
-            "bootstrap_mean": float(finite_distribution.mean()) if finite_distribution.size else float("nan"),
-            "bootstrap_std": float(np.std(finite_distribution, ddof=1))
-            if finite_distribution.size > 1
-            else 0.0,
-            "bootstrap_ci95_low": float(np.percentile(finite_distribution, 2.5))
-            if finite_distribution.size
-            else float("nan"),
-            "bootstrap_ci95_high": float(np.percentile(finite_distribution, 97.5))
-            if finite_distribution.size
-            else float("nan"),
-        }
-    return summary, distributions
+METRIC_VERSION = "surface-hd95-v2"
+EMPTY_POLICIES = ("exclude", "diagonal", "infinite")
 
 
 def metric_spacing_from_cfg(cfg, ndim: int = 2):
@@ -103,11 +22,14 @@ def metric_spacing_from_cfg(cfg, ndim: int = 2):
 def _normalize_spacing(spacing, ndim: int) -> tuple[float, ...]:
     if spacing is None:
         return tuple(1.0 for _ in range(ndim))
-    if isinstance(spacing, (int, float)):
-        return tuple(float(spacing) for _ in range(ndim))
-    values = tuple(float(value) for value in spacing)
+    if isinstance(spacing, (int, float, np.number)):
+        values = tuple(float(spacing) for _ in range(ndim))
+    else:
+        values = tuple(float(value) for value in spacing)
     if len(values) != ndim:
         raise ValueError(f"spacing must contain {ndim} value(s), got {values}")
+    if not all(np.isfinite(value) and value > 0 for value in values):
+        raise ValueError(f"spacing must be finite and positive, got {values}")
     return values
 
 
@@ -122,18 +44,31 @@ def _surface_voxels(mask: np.ndarray) -> np.ndarray:
     return mask & (~eroded)
 
 
-def _hd95_safe(pred_bool: np.ndarray, gt_bool: np.ndarray, spacing=None) -> float:
-    """Compute symmetric surface HD95 with explicit empty-mask handling."""
+def _hd95_safe(pred_bool: np.ndarray, gt_bool: np.ndarray, spacing=None, empty_policy="exclude") -> float:
+    """MedPy-compatible pooled surface HD95 (connectivity=1).
+
+    Exclude: NaN for any empty mask, to be reported with coverage counts.
+    Other policies: both empty=0; one empty=diagonal penalty or inf.
+    The finite diagonal penalty is a protocol extension, not a MedPy distance.
+    """
+    if empty_policy not in EMPTY_POLICIES:
+        raise ValueError(f"Unsupported HD95 empty policy: {empty_policy}")
     pred_bool = np.asarray(pred_bool).astype(bool)
     gt_bool = np.asarray(gt_bool).astype(bool)
     if pred_bool.shape != gt_bool.shape:
         raise ValueError(f"Prediction and target shapes differ: {pred_bool.shape} != {gt_bool.shape}")
+    if pred_bool.ndim not in (2, 3) or not pred_bool.size:
+        raise ValueError("HD95 requires a nonzero-sized 2D or 3D mask")
     spacing = _normalize_spacing(spacing, pred_bool.ndim)
     pred_nonempty = bool(np.any(pred_bool))
     gt_nonempty = bool(np.any(gt_bool))
+    if empty_policy == "exclude" and (not pred_nonempty or not gt_nonempty):
+        return float("nan")
     if not pred_nonempty and not gt_nonempty:
         return 0.0
     if pred_nonempty != gt_nonempty:
+        if empty_policy == "infinite":
+            return float("inf")
         extent = np.maximum(np.asarray(pred_bool.shape, dtype=np.float64) - 1.0, 0.0)
         physical_extent = extent * np.asarray(spacing, dtype=np.float64)
         return float(np.linalg.norm(physical_extent))
@@ -145,7 +80,7 @@ def _hd95_safe(pred_bool: np.ndarray, gt_bool: np.ndarray, spacing=None) -> floa
     pred_surface = _surface_voxels(pred_bool)
     gt_surface = _surface_voxels(gt_bool)
     if not np.any(pred_surface) or not np.any(gt_surface):
-        return float("nan")
+        raise RuntimeError("Nonempty mask has no surface")
 
     gt_distance = distance_transform_edt(~gt_surface, sampling=spacing)
     pred_distance = distance_transform_edt(~pred_surface, sampling=spacing)
@@ -155,10 +90,107 @@ def _hd95_safe(pred_bool: np.ndarray, gt_bool: np.ndarray, spacing=None) -> floa
     return float(np.percentile(distances, 95))
 
 
-__all__ = [
-    "PAPER_DATASET_POSITIONS",
-    "PAPER_METRICS",
-    "_hd95_safe",
-    "bootstrap_metric_statistics",
-    "metric_spacing_from_cfg",
-]
+def summarize_hd95(values, pred_empty, gt_empty):
+    """Summarize the declared empty policy, exposing excluded/failure counts."""
+    values = np.asarray(values, dtype=float)
+    pred_empty, gt_empty = np.asarray(pred_empty, dtype=bool), np.asarray(gt_empty, dtype=bool)
+    if values.size == 0 or values.shape != pred_empty.shape or values.shape != gt_empty.shape:
+        raise ValueError("HD95 summary requires equally sized nonempty arrays")
+    if (np.isnan(values) & ~pred_empty & ~gt_empty).any() or (values < 0).any():
+        raise ValueError("Unexpected invalid HD95; metric errors must not be silently dropped")
+    nonempty = ~pred_empty & ~gt_empty
+    mismatch = pred_empty ^ gt_empty
+    valid = ~np.isnan(values)
+    return {
+        "hd95": float(values[valid].mean()) if valid.any() else None,
+        "hd95_valid_n": int(valid.sum()),
+        "hd95_nonempty_mean": float(values[nonempty].mean()) if nonempty.any() else None,
+        "hd95_nonempty_n": int(nonempty.sum()),
+        "hd95_both_empty_n": int((pred_empty & gt_empty).sum()),
+        "hd95_one_empty_n": int(mismatch.sum()),
+        "hd95_empty_pred_nonempty_gt_n": int((pred_empty & ~gt_empty).sum()),
+        "hd95_nonempty_pred_empty_gt_n": int((~pred_empty & gt_empty).sum()),
+        "hd95_infinite_n": int(np.isinf(values).sum()),
+        "hd95_one_empty_contribution": (float(values[mismatch].sum() / values.size)
+                                        if not np.isnan(values[mismatch]).any() else None),
+    }
+
+
+def segmentation_metrics(logits, target, threshold=0.5, eps=1e-6, spacing=None, compute_hd95=True, empty_policy="exclude"):
+    """Compute batch-mean Dice, IoU, and HD95 from model logits."""
+    prob = torch.sigmoid(logits)
+    return segmentation_metrics_from_prob(
+        prob,
+        target,
+        threshold=threshold,
+        eps=eps,
+        spacing=spacing,
+        compute_hd95=compute_hd95,
+        empty_policy=empty_policy,
+    )
+
+
+def segmentation_metrics_from_prob(prob, target, threshold=0.5, eps=1e-6, spacing=None, compute_hd95=True, empty_policy="exclude"):
+    """Compute batch-mean Dice, IoU, and HD95 from probabilities in [0, 1]."""
+    pred_bin = (prob > threshold).float()
+    target = (target.float() > 0.5).float()
+
+    intersection = (pred_bin * target).sum(dim=(1, 2, 3))
+    pred_sum = pred_bin.sum(dim=(1, 2, 3))
+    target_sum = target.sum(dim=(1, 2, 3))
+    union = pred_sum + target_sum - intersection
+
+    dice = (2 * intersection + eps) / (pred_sum + target_sum + eps)
+    iou = (intersection + eps) / (union + eps)
+
+    hd95 = float("nan")
+    if compute_hd95:
+        pred_np = pred_bin.detach().cpu().numpy()
+        target_np = target.detach().cpu().numpy()
+        hd_list = []
+        for idx in range(pred_bin.shape[0]):
+            hd_list.append(_hd95_safe(pred_np[idx, 0] > 0.5, target_np[idx, 0] > 0.5, spacing=spacing, empty_policy=empty_policy))
+        valid_hd = [value for value in hd_list if not np.isnan(value)]
+        hd95 = float(np.mean(valid_hd)) if valid_hd else float("nan")
+    else:
+        valid_hd = []
+
+    return {
+        "dice": dice.mean().item(),
+        "iou": iou.mean().item(),
+        "hd95": hd95,
+        "hd95_n": len(valid_hd),
+        "n": int(pred_bin.shape[0]),
+    }
+
+
+def segmentation_metrics_per_sample_from_prob(prob, target, threshold=0.5, eps=1e-6, spacing=None, compute_hd95=True, empty_policy="exclude"):
+    """Compute Dice, IoU, and HD95 for each sample in a batch."""
+    pred_bin = (prob > threshold).float()
+    target = (target.float() > 0.5).float()
+
+    intersection = (pred_bin * target).sum(dim=(1, 2, 3))
+    pred_sum = pred_bin.sum(dim=(1, 2, 3))
+    target_sum = target.sum(dim=(1, 2, 3))
+    union = pred_sum + target_sum - intersection
+
+    dice = (2 * intersection + eps) / (pred_sum + target_sum + eps)
+    iou = (intersection + eps) / (union + eps)
+
+    if compute_hd95:
+        pred_np = pred_bin.detach().cpu().numpy()
+        target_np = target.detach().cpu().numpy()
+        hd_list = []
+        for idx in range(pred_bin.shape[0]):
+            hd_list.append(_hd95_safe(pred_np[idx, 0] > 0.5, target_np[idx, 0] > 0.5, spacing=spacing, empty_policy=empty_policy))
+    else:
+        hd_list = [float("nan") for _ in range(pred_bin.shape[0])]
+
+    return [
+        {
+            "dice": float(dice[idx].item()),
+            "iou": float(iou[idx].item()),
+            "hd95": float(hd_list[idx]),
+        }
+        for idx in range(pred_bin.shape[0])
+    ]

@@ -4,8 +4,6 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from .fusion import make_norm2d
-
 
 def trunc_normal_(tensor, mean=0.0, std=1.0, a=-2.0, b=2.0):
     return nn.init.trunc_normal_(tensor, mean=mean, std=std, a=a, b=b)
@@ -27,6 +25,15 @@ class DropPath(nn.Module):
 
     def forward(self, x):
         return drop_path(x, self.drop_prob, self.training)
+
+
+def make_norm2d(channels, norm_type="group"):
+    if norm_type == "batch":
+        return nn.BatchNorm2d(channels)
+    groups = min(8, channels)
+    while channels % groups != 0:
+        groups -= 1
+    return nn.GroupNorm(groups, channels)
 
 
 class KANLinear(torch.nn.Module):
@@ -276,6 +283,58 @@ class KAN(torch.nn.Module):
         )
 
 
+class ParameterMatchedMLP(nn.Module):
+    """Two-layer MLP with approximately the same weights as one KANLinear.
+
+    A KANLinear with standalone spline scaling contains
+    ``Cin*Cout*(grid_size+spline_order+2)`` trainable weights.  This control
+    chooses its hidden width so the two bias-free linear layers have the same
+    parameter budget, preventing a KAN-vs-MLP ablation from being confounded by
+    model capacity.
+    """
+
+    def __init__(self, in_features, out_features, grid_size=5, spline_order=3):
+        super().__init__()
+        in_features = int(in_features)
+        out_features = int(out_features)
+        target_parameters = in_features * out_features * (int(grid_size) + int(spline_order) + 2)
+        hidden_features = max(1, round(target_parameters / max(in_features + out_features, 1)))
+        self.in_features = in_features
+        self.out_features = out_features
+        self.hidden_features = hidden_features
+        self.fc1 = nn.Linear(in_features, hidden_features, bias=False)
+        self.activation = nn.GELU()
+        self.fc2 = nn.Linear(hidden_features, out_features, bias=False)
+
+    def forward(self, x):
+        return self.fc2(self.activation(self.fc1(x)))
+
+
+def replace_kan_projections(module, projection="kan", spline_order=3):
+    """Configure KIK projections without depending on deleted study tooling."""
+    projection = str(projection).lower().replace("-", "_")
+    projection = {"mlp": "matched_mlp", "parameter_matched_mlp": "matched_mlp",
+                  "dense": "linear"}.get(projection, projection)
+    if projection not in {"kan", "linear", "matched_mlp"}:
+        raise ValueError(f"Unsupported KIK projection: {projection}")
+    for name, child in list(module.named_children()):
+        if not isinstance(child, KANLinear):
+            replace_kan_projections(child, projection, spline_order)
+            continue
+        if projection == "kan" and child.spline_order == int(spline_order):
+            continue
+        if projection == "linear":
+            replacement = nn.Linear(child.in_features, child.out_features)
+        elif projection == "matched_mlp":
+            replacement = ParameterMatchedMLP(child.in_features, child.out_features,
+                                              child.grid_size, spline_order)
+        else:
+            replacement = KANLinear(child.in_features, child.out_features,
+                                    grid_size=child.grid_size, spline_order=int(spline_order),
+                                    fast_init=child.fast_init)
+        setattr(module, name, replacement.to(device=child.base_weight.device, dtype=child.base_weight.dtype))
+
+
 class DepthwiseConvNormAct(nn.Module):
     def __init__(self, dim=768, norm_type="batch"):
         super().__init__()
@@ -301,8 +360,10 @@ class KANLayer(nn.Module):
         out_features=None,
         act_layer=nn.GELU,
         drop=0.,
+        no_kan=False,
         grid_size=5,
         fast_kan_init=False,
+        mixer_type=None,
         norm_type="group",
         grid_update_interval=0,
         grid_update_max_samples=1024,
@@ -321,24 +382,40 @@ class KANLayer(nn.Module):
         grid_eps = 0.02
         grid_range = [-1, 1]
 
+        if mixer_type is None:
+            mixer_type = "linear" if bool(no_kan) else "kan"
+        mixer_type = str(mixer_type).strip().lower().replace("-", "_")
+        aliases = {"mlp": "matched_mlp", "parameter_matched_mlp": "matched_mlp", "dense": "linear"}
+        self.mixer_type = aliases.get(mixer_type, mixer_type)
+        if self.mixer_type not in {"kan", "matched_mlp", "linear"}:
+            raise ValueError("mixer_type must be one of {'kan', 'matched_mlp', 'linear'}.")
         self.grid_update_interval = max(int(grid_update_interval), 0)
         self.grid_update_max_samples = max(int(grid_update_max_samples), 1)
         self.register_buffer("_grid_forward_count", torch.zeros((), dtype=torch.long), persistent=False)
 
         def make_projection(input_dim, output_dim):
-            return KANLinear(
-                input_dim,
-                output_dim,
-                grid_size=grid_size,
-                spline_order=spline_order,
-                scale_noise=scale_noise,
-                scale_base=scale_base,
-                scale_spline=scale_spline,
-                base_activation=base_activation,
-                grid_eps=grid_eps,
-                grid_range=grid_range,
-                fast_init=fast_kan_init,
-            )
+            if self.mixer_type == "kan":
+                return KANLinear(
+                    input_dim,
+                    output_dim,
+                    grid_size=grid_size,
+                    spline_order=spline_order,
+                    scale_noise=scale_noise,
+                    scale_base=scale_base,
+                    scale_spline=scale_spline,
+                    base_activation=base_activation,
+                    grid_eps=grid_eps,
+                    grid_range=grid_range,
+                    fast_init=fast_kan_init,
+                )
+            if self.mixer_type == "matched_mlp":
+                return ParameterMatchedMLP(
+                    input_dim,
+                    output_dim,
+                    grid_size=grid_size,
+                    spline_order=spline_order,
+                )
+            return nn.Linear(input_dim, output_dim)
 
         self.fc1 = make_projection(in_features, hidden_features)
         self.fc2 = make_projection(hidden_features, out_features)
@@ -384,6 +461,7 @@ class KANLayer(nn.Module):
         next_forward_count = int(self._grid_forward_count.item()) + 1
         should_update = (
             self.training
+            and self.mixer_type == "kan"
             and self.grid_update_interval > 0
             and next_forward_count % self.grid_update_interval == 0
         )
@@ -415,8 +493,10 @@ class KANBlock(nn.Module):
         drop_path=0.,
         act_layer=nn.GELU,
         norm_layer=nn.LayerNorm,
+        no_kan=False,
         grid_size=5,
         fast_kan_init=False,
+        mixer_type=None,
         norm_type="group",
         grid_update_interval=0,
         grid_update_max_samples=1024,
@@ -430,8 +510,10 @@ class KANBlock(nn.Module):
             hidden_features=mlp_hidden_dim,
             act_layer=act_layer,
             drop=drop,
+            no_kan=no_kan,
             grid_size=grid_size,
             fast_kan_init=fast_kan_init,
+            mixer_type=mixer_type,
             norm_type=norm_type,
             grid_update_interval=grid_update_interval,
             grid_update_max_samples=grid_update_max_samples,
@@ -498,4 +580,5 @@ __all__ = [
     "KANBlock",
     "KANLayer",
     "KANLinear",
+    "ParameterMatchedMLP",
 ]

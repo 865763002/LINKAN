@@ -1,0 +1,12 @@
+{
+  "source_checkout": "D:\\pycharm-codes\\GitHub\\ASyMnet",
+  "commit": "0077b9d9b5c5707d22f00e35cdb5f48f038120a3",
+  "files": {
+    "network/asymnet.py": {
+      "destination": "network.py",
+      "original_sha256": "a720780859f1b3e32fcd99d5c0e099b0f74e2e4f6102c0595c01c1820e05eb65",
+      "adapted_sha256": "af6ded640d678f630a68d20e74259a090a69b9de2108bb7331542af28454b0d8",
+      "definitions_ast_sha256": "e761f110dd76582615e760c15f829f9d695dc27d7c917696c19f18dc4e633483"
+    }
+  }
+}

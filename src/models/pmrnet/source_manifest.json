@@ -1,0 +1,12 @@
+{
+  "source_checkout": "D:\\pycharm-codes\\GitHub\\PMRNet",
+  "commit": "5be809cd0df183ff4f139119b2aedc6742815aeb",
+  "files": {
+    "PMRNet.py": {
+      "destination": "network.py",
+      "original_sha256": "d12bc8e101c88f78f8bc6c4df5a81f4a2851318e0153776b98a2b42b87c83206",
+      "adapted_sha256": "d12bc8e101c88f78f8bc6c4df5a81f4a2851318e0153776b98a2b42b87c83206",
+      "definitions_ast_sha256": "ce8fbda60bf15ae01569e8debad871f62ea30a1e764d263c47b33822a3d1dad0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source_checkout": "D:\\pycharm-codes\\GitHub\\kanainet",
+  "commit": "e7fe2e3f63ec1d15305f3522a48e28b59854c400",
+  "files": {
+    "models/kan_acnet.py": {
+      "destination": "network.py",
+      "original_sha256": "79389681742b72b9ed673f3854a83c47a73df6d1aedbde519e164426fb784dc3",
+      "adapted_sha256": "79389681742b72b9ed673f3854a83c47a73df6d1aedbde519e164426fb784dc3",
+      "definitions_ast_sha256": "a59c527b40992392a1d764a50cf05b83914d21106a1873972c4de186f5f22a2a"
+    },
+    "models/kan_layers.py": {
+      "destination": "kan_layers.py",
+      "original_sha256": "3935025cb4dcde34d4e8b699e68562bcfca1012e7f26890dbdbfda21376a4796",
+      "adapted_sha256": "3935025cb4dcde34d4e8b699e68562bcfca1012e7f26890dbdbfda21376a4796",
+      "definitions_ast_sha256": "8090c48ed2e480b7d513d7a7eac09958128e022353352753d5ae7fcc550dda7f"
+    },
+    "models/kan_modules.py": {
+      "destination": "kan_modules.py",
+      "original_sha256": "e51be4b1bb42a7e13ea44b829d18e9544a4779e8c42da056e0e79cd3e214158f",
+      "adapted_sha256": "e51be4b1bb42a7e13ea44b829d18e9544a4779e8c42da056e0e79cd3e214158f",
+      "definitions_ast_sha256": "e3b588102ea5e0c6bc0871cb4224955a5ae63d557e6512bc437b6e8bd7105367"
+    },
+    "LICENSE": {
+      "destination": "LICENSE",
+      "original_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "adapted_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    }
+  }
+}

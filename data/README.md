@@ -1,8 +1,7 @@
-# Data preparation
+# Data Preparation
 
-This code package does not include dataset images or masks. Obtain BUSI, GlaS, CVC-ClinicDB, BRISC, and ISIC 2018 from their official distribution pages and comply with the corresponding licenses and terms.
-
-## Required layout
+Obtain each dataset from its original distributor. Place downloaded archives in
+`raw_data/` or place prepared image-mask pairs under `data/` in this layout.
 
 ```text
 data/
@@ -13,32 +12,41 @@ data/
 └── isic/{train,test}/{images,labels}/
 ```
 
-Every mask must be a single-channel PNG with the same stem as its image. BUSI, GlaS, and CVC images are stored as PNG. BRISC and ISIC images are stored as JPG while their masks remain PNG.
+| Configuration | Dataset | Modality | Input extension |
+| --- | --- | --- | --- |
+| `busi` | BUSI | Breast ultrasound | PNG |
+| `glas` | GlaS | Histopathology | PNG |
+| `cvc` | CVC-ClinicDB | Colonoscopy | PNG |
+| `brisc` | BRISC | Brain MRI | JPG |
+| `isic` | ISIC 2018 | Dermoscopy | JPG |
 
-## Paper reference splits
+Each image requires a single-channel PNG mask with the same filename stem.
+The validation subset is selected from the training directory according to
+the dataset configuration. Inspect the preparation manifest to confirm the
+actual sample counts and split strategy before comparing experiments.
 
-| Dataset      | Modality       | Target      | Train | Test  |
-|---|---|---|---:|---:|
-| CVC-ClinicDB | Colonoscopy    | Polyp       |   490 |   122 |
-| BUSI         | Breast US      | Tumour      |   518 |   129 |
-| GlaS         | Histopathology | Gland       |    85 |    80 |
-| BRISC        | Brain MRI      | Tumour      | 3,933 |   860 |
-| ISIC 2018    | Dermoscopy     | Skin lesion | 2,594 | 1,000 |
+## Prepare the datasets
 
-## Preparation notes
-
-- **BUSI**: all 437 benign and 210 malignant lesion images are retained, while the 133 normal images are excluded. No image-level deduplication is applied. Multiple partial masks belonging to the same image are merged by pixel-wise maximum. With the default 80/20 category-stratified split and seed 42, the 647 selected images yield 518 training and 129 test images.
-- **GlaS**: official train/test prefixes are used when present. If an alternative release has no official prefixes, the utility falls back to a seeded random split instead of rejecting the dataset.
-- **CVC-ClinicDB**: images and masks are paired by filename and split 80/20 using seed 42. Connected dark border regions are removed from masks before binarization.
-- **BRISC**: the official segmentation train and test folders are preserved.
-- **ISIC 2018**: the official Task 1 training and test image/mask partitions are preserved.
-- Masks are binarized to 0/255. Optional offline image resize uses bilinear interpolation; mask resize uses nearest-neighbor interpolation.
-
-The preparation utility recreates the directory layout from the raw distributions:
+Run from the repository root.
 
 ```bash
-python -m src.data.prepare --raw-root raw_data --output-root data \
-  --datasets cvc busi glas brisc isic --seed 42
+python -m src.data.prepare --raw-root raw_data --output-root data --datasets cvc busi glas brisc isic --seed 42
 ```
 
-The command writes `data/manifest.json`. Each dataset entry records the actual train/test counts, split strategy, paper reference counts, and whether the actual counts match the paper. The BUSI entry additionally records `selected: 647`, `deduplicated: false`, and `multiple_masks_merged: true` for the official release. Reference-count differences are informational and never block preparation; missing files, missing masks, shape mismatches, and invalid split ratios still raise errors because the resulting dataset would be unusable.
+The command writes `data/manifest.json` with the preparation and validation results.
+The default GlaS workflow creates a seeded split. To prepare the official GlaS
+train/test split from the original BMP archive, use a fresh output directory.
+
+```bash
+python -m src.data.prepare --datasets glas --glas-archive raw_data/GlaS.zip --output-root data/glas_official
+```
+
+For the official split, point `data.data_root`, `test.test_image_dir`, and
+`test.test_label_dir` in [the GlaS config](../configs/glas.yaml) to the generated
+`data/glas_official/glas/` tree.
+
+## Check the dataset
+
+```bash
+python scripts/check_runtime.py --configs busi --data-only
+```

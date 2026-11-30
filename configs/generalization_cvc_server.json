@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source_dataset": "cvc",
+  "checkpoint_roots": [
+    "outputs",
+    "saved_models"
+  ],
+  "comparison_note": "The 100-epoch/two-seed primary group and 500-epoch/three-seed supplementary group use different training budgets. Report their results separately.",
+  "groups": [
+    {
+      "experiment_name": "paper_100e_2seeds_v3",
+      "models": [
+        "nnunet",
+        "linkan",
+        "segmamba",
+        "medvkan",
+        "umamba"
+      ],
+      "seeds": [
+        42,
+        43
+      ],
+      "expected_epochs": 100,
+      "comparison_role": "primary_100e_2seeds"
+    },
+    {
+      "experiment_name": "long_500e_3seeds_b8_v1",
+      "models": [
+        "unet",
+        "uctransnet"
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "expected_epochs": 500,
+      "comparison_role": "supplementary_different_training_budget_500e_3seeds"
+    }
+  ]
+}

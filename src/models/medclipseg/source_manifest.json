@@ -1,0 +1,58 @@
+{
+  "repository": "https://github.com/HealthX-Lab/MedCLIPSeg",
+  "files": {
+    "trainers/layers.py": {
+      "original_sha256": "998cf374af07bd33bea9bcb1fcae7572c067f21df3ecbe7995d6c4fb187c2776",
+      "destination": "layers.py",
+      "adapted_sha256": "998cf374af07bd33bea9bcb1fcae7572c067f21df3ecbe7995d6c4fb187c2776"
+    },
+    "trainers/scale_block.py": {
+      "original_sha256": "8f5da6c27a5793ccdf6b2892b5cabae2408ebe6cf846f04526d28d7a79efd5e9",
+      "destination": "scale_block.py",
+      "adapted_sha256": "8f5da6c27a5793ccdf6b2892b5cabae2408ebe6cf846f04526d28d7a79efd5e9"
+    },
+    "open_clip_lib/model.py": {
+      "original_sha256": "a4a86ab600d54169e6c9af8c25db0c1857acc58d3ac4682512bfd67330ec78a5",
+      "destination": "vendor/model.py",
+      "adapted_sha256": "0d5901c67292ce3207faa9dfc78e537d1d476de11b14106523c060544685ae3a"
+    },
+    "open_clip_lib/hf_model.py": {
+      "original_sha256": "9a93f89b70db2d25ba060c4487ff4e7b1c7e9f5d95594aac2b4c011ee63d0904",
+      "destination": "vendor/hf_model.py",
+      "adapted_sha256": "9a93f89b70db2d25ba060c4487ff4e7b1c7e9f5d95594aac2b4c011ee63d0904"
+    },
+    "open_clip_lib/hf_configs.py": {
+      "original_sha256": "bbd2b3c44139c7c9a611c3d0a99908de3bc11e00d19d505dd4addebfad768732",
+      "destination": "vendor/hf_configs.py",
+      "adapted_sha256": "bbd2b3c44139c7c9a611c3d0a99908de3bc11e00d19d505dd4addebfad768732"
+    },
+    "open_clip_lib/timm_model.py": {
+      "original_sha256": "05b9427f417eb9ad47ebf18d4c7ce3050a8ac7253fbd3b6dd59691ef16573dca",
+      "destination": "vendor/timm_model.py",
+      "adapted_sha256": "05b9427f417eb9ad47ebf18d4c7ce3050a8ac7253fbd3b6dd59691ef16573dca"
+    },
+    "open_clip_lib/utils.py": {
+      "original_sha256": "ac1d3f8350d1378c97db9aeb2b044d13d39917b125d42c8ed6ff5e4ed95b902b",
+      "destination": "vendor/utils.py",
+      "adapted_sha256": "ac1d3f8350d1378c97db9aeb2b044d13d39917b125d42c8ed6ff5e4ed95b902b"
+    },
+    "LICENSE": {
+      "original_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "destination": "LICENSE",
+      "adapted_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    "trainers/medclipseg_unimedclip.py": {
+      "original_sha256": "3ba05d6bca6dbba71eb54bf801f7731215e6bc67df7a49bb95b8c4ecb9d0cb44",
+      "destination": "network.py",
+      "scope": "CustomCLIP class; text encoder path made configurable",
+      "adapted_sha256": "a64aa430cb45a54dea4cdddffe0fe4b83b95ea4b6c92238e5a4833ed25b6c290"
+    },
+    "open_clip_lib/tokenizer.py": {
+      "original_sha256": "df352cbfde04068828d169b82e30e9403d2a3225a955ed503596c3c62c619648",
+      "destination": "tokenizer.py",
+      "scope": "HFTokenizer whitespace-cleaning path, implemented without unused CLIP BPE dependencies",
+      "adapted_sha256": "02abe4046f77a69dfdee020543dd189ff8b66bd20c7fa801cbb303298c7514a5"
+    }
+  },
+  "customclip_ast_sha256_after_text_path_substitution": "8dde61019ecad82221c86196de833ad2800fa941d06c951264647f37f1cb1d60"
+}

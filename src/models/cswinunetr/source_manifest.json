@@ -1,0 +1,24 @@
+{
+  "source_checkout": "D:\\pycharm-codes\\GitHub\\CSWinUNETR",
+  "commit": "d23a5618d9a924a041c20dace5db394032521e02",
+  "files": {
+    "cswinunetr/models/cswinunetr.py": {
+      "destination": "network.py",
+      "original_sha256": "6aa216aff863a3f470db49dc3ced6c089c6d4594fd52087b8ff87214dd856c44",
+      "adapted_sha256": "6aa216aff863a3f470db49dc3ced6c089c6d4594fd52087b8ff87214dd856c44",
+      "definitions_ast_sha256": "d321aff3630c3f1f9e0fe0f1086979603decb7b8b59ea79b24a336144e6b20bf"
+    },
+    "cswinunetr/models/attention.py": {
+      "destination": "attention.py",
+      "original_sha256": "307bed77fea2bebf6b52c03e518df0388c403321af4bf02e9d5832728d3bb012",
+      "adapted_sha256": "307bed77fea2bebf6b52c03e518df0388c403321af4bf02e9d5832728d3bb012",
+      "definitions_ast_sha256": "ed4ae3a1b6dfd2a0728d85b6b241742ad5005ef53fd4427ba7b9e49fc339ea24"
+    },
+    "cswinunetr/models/sdsconv.py": {
+      "destination": "sdsconv.py",
+      "original_sha256": "103308b7d12ba11833f1c85014f38965e0b1434d224aa57128f7cec02fc4da78",
+      "adapted_sha256": "103308b7d12ba11833f1c85014f38965e0b1434d224aa57128f7cec02fc4da78",
+      "definitions_ast_sha256": "8a32381a7200fd784b67ab85d9579c4160f4a89a380a9881e979733f2579bca2"
+    }
+  }
+}

@@ -136,37 +136,31 @@ class SalObjDataset(Dataset):
         }
 
 
+def build_segmentation_dataset(images, labels, transform=None, cfg=None):
+    """Single construction path used by training and every evaluation entry point."""
+    return SalObjDataset(
+        images,
+        labels,
+        transform=transform,
+    )
+
+
+def count_params(net):
+    return sum(p.numel() for p in net.parameters() if p.requires_grad)
+
+
 def collect_paired_dirs(
     img_dir: str,
     label_dir: str,
     image_ext: str,
     label_ext: str = None,
     validate_files: bool = True,
-    manifest_path: str = None,
+    strict: bool = False,
 ):
     images, labels = [], []
     skipped = []
     label_ext = label_ext or image_ext
-    if manifest_path:
-        with open(manifest_path, "r", encoding="utf-8-sig") as stream:
-            names = [line.strip() for line in stream if line.strip() and not line.lstrip().startswith("#")]
-        if not names:
-            raise ValueError(f"Split manifest is empty: {manifest_path}")
-        if len(names) != len(set(names)):
-            raise ValueError(f"Split manifest contains duplicate entries: {manifest_path}")
-        if any(os.path.isabs(name) or os.path.basename(name) != name for name in names):
-            raise ValueError(f"Split manifest must contain image filenames only: {manifest_path}")
-        image_paths = [os.path.join(img_dir, name) for name in names]
-    else:
-        image_paths = sorted(glob_files(img_dir, image_ext))
-
-    for image_path in image_paths:
-        if not image_path.lower().endswith(str(image_ext).lower()):
-            skipped.append((image_path, f"unexpected image extension, expected {image_ext}"))
-            continue
-        if not os.path.exists(image_path):
-            skipped.append((image_path, "missing image"))
-            continue
+    for image_path in sorted(glob_files(img_dir, image_ext)):
         label_name = os.path.splitext(os.path.basename(image_path))[0] + label_ext
         label_path = os.path.join(label_dir, label_name)
         if not os.path.exists(label_path):
@@ -184,13 +178,13 @@ def collect_paired_dirs(
         labels.append(label_path)
 
     if skipped:
+        if strict:
+            raise ValueError(f"Invalid image/mask pairs under {img_dir}: {skipped[:5]}")
         print(f"Skipped {len(skipped)} invalid sample(s) under {img_dir}.")
         for path, reason in skipped[:5]:
             print(f"  - {reason}: {path}")
         if len(skipped) > 5:
             print(f"  ... {len(skipped) - 5} more")
-        if manifest_path:
-            raise RuntimeError(f"Split manifest validation failed: {manifest_path}")
     return images, labels
 
 

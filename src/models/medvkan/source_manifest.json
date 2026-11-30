@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/beginner-cjh/MedVKAN",
+  "local_source": "D:\\pycharm-codes\\GitHub\\MedVKAN",
+  "commit": "189c35950157dd45efe7d870148c838f38cc771c",
+  "files": {
+    "medvkan/nnunetv2/nets/MedVKAN.py": "f4e5b1f5ce218c40085dbd84b54c0934481094dd6c54cc99b7a07fcd7c2b3c20",
+    "medvkan/nnunetv2/utilities/network_initialization.py": "90bcb3a73c790c0d28e60b63339d876ba82457021beab4c58a935094f9442678",
+    "README.md": "3bdaccb6571d1f836ffd64532151c0472b6dfab6bbbed13363b4d3f8e33d3715",
+    "LICENSE": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+  },
+  "local_vendored_files": {
+    "model.py": "3f94e2fa43099175df6db95fb0cc016e6b8c3d1d53bac9cc58cfb297342608d7",
+    "initialization.py": "90bcb3a73c790c0d28e60b63339d876ba82457021beab4c58a935094f9442678",
+    "LICENSE": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+  },
+  "network_classes_ast_sha256": "52ca166f76a49a2a7696e858b4898a2f7580096017096f38fa232a73e453e819"
+}

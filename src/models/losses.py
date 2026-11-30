@@ -1,3 +1,5 @@
+import math
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -31,7 +33,7 @@ def boundary_target(mask, kernel_size=3):
 
 
 class UnifiedSegmentationLoss(nn.Module):
-    """BCE-Dice objective for LINKAN main and structural supervision outputs."""
+    """Common loss for LINKAN and all comparison models."""
 
     def __init__(self, config):
         super().__init__()
@@ -156,6 +158,15 @@ class UnifiedSegmentationLoss(nn.Module):
             components[f"active_weight_{name}"] = zero.new_tensor(weight)
         components["active_weight_sum"] = zero.new_tensor(active_weight_sum)
         components["loss_scale"] = zero.new_tensor(loss_scale)
+        model_aux = output.get("model_aux_loss")
+        if model_aux is not None:
+            weight = float(output.get("model_aux_weight", 1.0))
+            if (not torch.is_tensor(model_aux) or model_aux.ndim != 0
+                    or not torch.isfinite(model_aux).item() or not math.isfinite(weight) or weight < 0):
+                raise ValueError("Model auxiliary loss must be a finite scalar with a nonnegative finite weight.")
+            total = total + weight * model_aux
+            components["model_aux"] = model_aux
+            components["active_weight_model_aux"] = zero.new_tensor(weight)
         components["total"] = total
         return total, components
 
